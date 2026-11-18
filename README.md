@@ -6,12 +6,11 @@ UPCHESS 단일 클럽의 선수·전적·랭킹을 관리할 NestJS REST API입�
 
 ## 로컬 실행
 
-Node.js 22.12 이상과 pnpm 10.33.0, Docker Compose가 필요합니다.
+Node.js 22.12 이상과 pnpm 10.33.0이 필요합니다. 별도로 준비된 PostgreSQL의 접속 정보를 `.env`의 `DATABASE_URL`에 설정합니다.
 
 ```sh
 pnpm install
 cp .env.example .env
-docker compose up -d --wait db
 pnpm start:dev
 ```
 
@@ -21,7 +20,7 @@ pnpm start:dev
 - Swagger: http://localhost:3001/api/docs
 - OpenAPI JSON: http://localhost:3001/api/docs-json
 
-Compose는 PostgreSQL을 로컬 5433 포트에 바인딩합니다. `.env.example`의 접속 정보는 로컬 개발 전용 예시이며, 운영에서는 별도 환경변수를 주입합니다. 프론트 기본 origin은 `http://localhost:3000`입니다.
+`.env.example`의 접속 정보는 로컬 개발 전용 예시입니다. 프론트 기본 origin은 `http://localhost:3000`입니다.
 
 ## 검증
 
@@ -36,12 +35,10 @@ pnpm build
 기본 테스트는 DB 없이 환경변수 검증과 API prefix, DTO 검증, CORS, Swagger, DB 장애 응답을 확인합니다. 실제 DB 연결은 별도 통합 테스트로 검증합니다.
 
 ```sh
-docker compose --profile test up -d --wait db-test
-DATABASE_URL=postgresql://upchess:upchess_local@localhost:5434/upchess_test pnpm test:integration
-docker compose --profile test stop db-test
+pnpm test:integration
 ```
 
-통합 테스트는 이름이 `_test`로 끝나는 DB만 허용합니다. 테스트 DB는 개발 DB와 별도 컨테이너이며, 데이터는 임시 파일 시스템에 저장합니다. GitHub Actions도 PostgreSQL 전용 테스트 DB에서 같은 검사를 수행합니다.
+통합 테스트를 실행하기 전에 `DATABASE_URL`을 별도의 테스트 DB 접속 정보로 설정합니다. 테스트 DB 이름은 `_test`로 끝나야 합니다.
 
 ## DB 변경
 
@@ -58,7 +55,7 @@ pnpm migration:revert
 
 ## 구현 범위
 
-현재는 서버 실행과 DB 연결, 요청 검증, API 문서, 테스트·CI를 위한 초기 구성입니다. 선수·전적·랭킹·티어·추첨 API는 후속 구현 대상입니다. 인증 제공자와 세션·토큰 방식, 공개 범위와 관리자 권한, 경기별 전적 스키마는 원문의 미정 항목으로 유지합니다.
+현재는 서버 실행과 DB 연결, 요청 검증, API 문서, 테스트를 위한 초기 구성입니다. 인프라 구성은 보류하며 CI/CD, 컨테이너, 배포·호스팅 설정은 사용자가 요청할 때 진행합니다. 선수·전적·랭킹·티어·추첨 API는 후속 구현 대상입니다. 인증 제공자와 세션·토큰 방식, 공개 범위와 관리자 권한, 경기별 전적 스키마는 원문의 미정 항목으로 유지합니다.
 
 업무 규칙은 NestJS에서 관리하고, 함께 반영되는 변경은 같은 트랜잭션과 EntityManager에서 처리합니다. 순위 스냅샷은 확정 시점의 별도 기록으로 취급합니다. 첫 버전에는 시즌제와 자동 승급·강등을 도입하지 않습니다. 프론트 소스를 직접 import하지 않으며 API 계약은 OpenAPI로 맞춥니다.
 
