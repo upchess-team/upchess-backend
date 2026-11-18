@@ -6,7 +6,7 @@ export default defineConfig({
   ...baseConfig,
   test: {
     ...baseConfig.test,
-    include: ['test/**/*.integration-spec.ts'],
+    include: ['src/**/*.integration-spec.ts'],
     env: { NODE_ENV: 'test' },
   },
 });
