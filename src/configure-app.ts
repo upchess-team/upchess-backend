@@ -2,7 +2,7 @@ import { ValidationPipe } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
-/** 실제 서버와 API 테스트에 같은 요청 검증·API 계약을 적용한다. */
+/** 모든 API 요청에 일관된 입력 검증과 API 계약을 적용한다. */
 export function configureApp(app: INestApplication, corsOrigin: string) {
   app.setGlobalPrefix('api');
   app.enableCors({ origin: corsOrigin });

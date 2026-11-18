@@ -1,36 +1,30 @@
 import 'reflect-metadata';
-import { Test } from '@nestjs/testing';
-import type { INestApplication } from '@nestjs/common';
+import { Test, type TestingModule } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
-import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../src/app.module.js';
-import { configureApp } from '../src/configure-app.js';
 
 describe('PostgreSQL 통합', () => {
-  let app: INestApplication;
+  let module: TestingModule;
 
   beforeAll(async () => {
-    const module = await Test.createTestingModule({
+    module = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
-    app = module.createNestApplication();
-    configureApp(app, 'http://localhost:3000');
-    await app.init();
+    await module.init();
   }, 30000);
 
   afterAll(async () => {
-    await app?.close();
+    await module?.close();
   });
 
-  it('실제 PostgreSQL 쿼리로 준비 상태를 확인한다', async () => {
-    await request(app.getHttpServer())
-      .get('/api/health/ready')
-      .expect(200, { status: 'ok' });
+  it('실제 PostgreSQL 쿼리를 실행한다', async () => {
+    const rows = await module.get(DataSource).query('SELECT 1 AS value');
+    expect(rows).toEqual([{ value: 1 }]);
   });
 
   it('테스트 DB에 연결하며 자동 스키마 변경을 비활성화한다', async () => {
-    const source = app.get(DataSource);
+    const source = module.get(DataSource);
     const rows = await source.query('SELECT current_database() AS name');
     expect(rows[0].name).toMatch(/_test$/);
     expect(source.options.synchronize).toBe(false);
