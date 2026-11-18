@@ -1,0 +1,26 @@
+# 프로젝트 지침
+
+## 아키텍처
+
+- NestJS + TypeScript 기반 REST API이며 TypeORM + PostgreSQL을 사용한다.
+- 요청 검증은 ValidationPipe + class-validator, API 계약은 Swagger/OpenAPI로 관리한다.
+- 프론트엔드와 별도 저장소를 유지하고 상대 앱의 소스를 직접 import하지 않는다.
+- 업무 규칙과 권한 검증은 백엔드에서 처리한다. 인증 방식과 업무 스키마는 확정 전에 추측해서 구현하지 않는다.
+- DB 스키마 변경은 마이그레이션으로 관리하고 `synchronize: false`를 유지한다.
+- 같은 트랜잭션 안에서는 해당 EntityManager에서 얻은 Repository를 사용한다.
+- DB 통합 테스트는 이름이 `_test`로 끝나는 별도 DB에서만 실행한다.
+- 시즌제와 자동 승급·강등은 첫 버전 범위에 포함하지 않는다.
+- 원문과 미정 항목, 실행 절차는 `README.md`를 참고한다.
+
+## 개발 명령
+
+- 패키지 관리: pnpm
+- 로컬 서버: `pnpm start:dev`
+- 정적 검사: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`
+- 기본 테스트: `pnpm test`
+- 실제 DB 테스트: `pnpm test:integration`
+- 빌드: `pnpm build`
+
+## 주석
+
+주석은 모든 export에 단일 라인 JSDoc(`/** ... */`), 함수 본문 안 비자명 로직에 한 줄 `//`로 WHY(의도·함정)를 적는다. 본문은 한국어, 식별자는 영어. 멀티라인 블록·`@param`/`@returns` 태그·코드 받아쓰기(WHAT)는 금지한다. 한 줄에 안 들어가면 주석 문제가 아니라 코드 분리·네이밍 신호다. 기초 개념(fail-fast, barrel 등)도 풀어쓰지 말고 한 줄 안에 단어로 녹인다. 보안 위험·법적 구속처럼 길게 풀 정당한 이유가 있을 때만 멀티라인을 허용한다.

@@ -1,0 +1,22 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { validateEnvironment } from './config/environment.js';
+import { createDatabaseOptions } from './database/database-options.js';
+import { HealthModule } from './health/health.module.js';
+
+/** 검증한 설정과 DB 연결을 업무 모듈의 공통 기반으로 제공한다. */
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }),
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        ...createDatabaseOptions(config.getOrThrow<string>('DATABASE_URL')),
+        autoLoadEntities: true,
+      }),
+    }),
+    HealthModule,
+  ],
+})
+export class AppModule {}
