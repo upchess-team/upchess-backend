@@ -1,0 +1,9 @@
+{
+  "name": "UPCHESS FK 강조",
+  "id": "upchess-erd-fk-local",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figjam"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] }
+}
