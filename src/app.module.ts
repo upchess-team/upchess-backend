@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { validateEnvironment } from './config/environment.js';
 import { createDatabaseOptions } from './database/database-options.js';
 import { HealthModule } from './health/health.module.js';
+import { TiersModule } from './tiers/tiers.module.js';
 
 /** 검증한 설정과 DB 연결을 업무 모듈의 공통 기반으로 제공한다. */
 @Module({
@@ -17,6 +18,7 @@ import { HealthModule } from './health/health.module.js';
       }),
     }),
     HealthModule,
+    TiersModule,
   ],
 })
 export class AppModule {}
