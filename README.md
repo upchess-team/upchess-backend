@@ -53,7 +53,7 @@ pnpm migration:run
 pnpm migration:revert
 ```
 
-명령은 먼저 TypeScript를 빌드한 뒤 서버와 같은 설정의 DataSource를 사용합니다. 현재 업무 스키마는 미정이므로 Entity와 초기 마이그레이션은 없습니다.
+명령은 먼저 TypeScript를 빌드한 뒤 서버와 같은 설정의 DataSource를 사용합니다.
 
 ## FigJam ERD 플러그인
 
