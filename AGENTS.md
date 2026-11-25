@@ -3,6 +3,7 @@
 ## 아키텍처
 
 - NestJS + TypeScript 기반 REST API이며 TypeORM + PostgreSQL을 사용한다.
+- 새 도메인을 시작할 때는 저장소 루트에서 `pnpm exec nest g resource <도메인명> --type rest`를 실행해 기본 파일을 생성한다. CRUD 엔드포인트 생성 여부는 해당 도메인의 구현 범위에 맞춰 선택한다.
 - 요청 검증은 ValidationPipe + class-validator, API 계약은 Swagger/OpenAPI로 관리한다.
 - 프론트엔드와 별도 저장소를 유지하고 상대 앱의 소스를 직접 import하지 않는다.
 - 업무 규칙과 권한 검증은 백엔드에서 처리한다. 인증 방식과 업무 스키마는 확정 전에 추측해서 구현하지 않는다.
