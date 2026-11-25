@@ -9,6 +9,7 @@ import { UsersModule } from './users/users.module.js';
 import { PlayersModule } from './players/players.module.js';
 import { MatchesModule } from './matches/matches.module.js';
 import { PromotionMatchesModule } from './promotion-matches/promotion-matches.module.js';
+import { RankSnapshotsModule } from './rank-snapshots/rank-snapshots.module.js';
 
 /** 검증한 설정과 DB 연결을 업무 모듈의 공통 기반으로 제공한다. */
 @Module({
@@ -27,6 +28,7 @@ import { PromotionMatchesModule } from './promotion-matches/promotion-matches.mo
     PlayersModule,
     MatchesModule,
     PromotionMatchesModule,
+    RankSnapshotsModule,
   ],
 })
 export class AppModule {}
