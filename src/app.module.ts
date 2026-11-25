@@ -7,6 +7,8 @@ import { HealthModule } from './health/health.module.js';
 import { TiersModule } from './tiers/tiers.module.js';
 import { UsersModule } from './users/users.module.js';
 import { PlayersModule } from './players/players.module.js';
+import { MatchesModule } from './matches/matches.module.js';
+import { PromotionMatchesModule } from './promotion-matches/promotion-matches.module.js';
 
 /** 검증한 설정과 DB 연결을 업무 모듈의 공통 기반으로 제공한다. */
 @Module({
@@ -23,6 +25,8 @@ import { PlayersModule } from './players/players.module.js';
     TiersModule,
     UsersModule,
     PlayersModule,
+    MatchesModule,
+    PromotionMatchesModule,
   ],
 })
 export class AppModule {}
