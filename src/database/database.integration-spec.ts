@@ -18,11 +18,6 @@ describe('PostgreSQL 통합', () => {
     await module?.close();
   });
 
-  it('실제 PostgreSQL 쿼리를 실행한다', async () => {
-    const rows = await module.get(DataSource).query('SELECT 1 AS value');
-    expect(rows).toEqual([{ value: 1 }]);
-  });
-
   it('테스트 DB에 연결하며 자동 스키마 변경을 비활성화한다', async () => {
     const source = module.get(DataSource);
     const rows = await source.query('SELECT current_database() AS name');
