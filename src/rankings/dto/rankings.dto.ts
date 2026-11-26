@@ -5,6 +5,7 @@ import { IsInt, Max, Min } from 'class-validator';
 /** 페이지 번호의 기본값과 허용 범위를 API 계약과 일치시킨다. */
 export class RankingsQueryDto {
   @ApiPropertyOptional({
+    type: 'integer',
     default: 1,
     minimum: 1,
     maximum: Number.MAX_SAFE_INTEGER,

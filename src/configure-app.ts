@@ -21,6 +21,15 @@ export function configureApp(app: INestApplication, corsOrigin: string) {
       { type: 'apiKey', in: 'cookie' },
       'refresh_token',
     )
+    .addTag(
+      'auth',
+      [
+        '로그인 응답의 `accessToken`을 보호된 API의 `Authorization: Bearer <accessToken>` 헤더에 넣습니다.',
+        "프론트와 API의 origin이 다르면 로그인·갱신·로그아웃 요청에 `credentials: 'include'`를 설정합니다. 갱신 쿠키는 브라우저가 관리하며 같은 사이트에서 전송됩니다.",
+        '앱을 다시 열었거나 보호된 API가 401을 반환하면 본문 없이 `POST /api/auth/refresh`를 호출합니다. 동시에 필요한 갱신은 하나의 요청으로 합칩니다.',
+        '갱신에 성공하면 새 토큰으로 원래 요청을 한 번 재시도합니다. 갱신이 401이면 저장한 액세스 토큰을 지우고 로그인 화면으로 이동합니다.',
+      ].join('\n\n'),
+    )
     .setTitle('UPCHESS API')
     .setDescription('UPCHESS 클럽 백엔드 API')
     .setVersion('0.1.0')
