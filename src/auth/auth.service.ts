@@ -1,19 +1,32 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { JwtService } from '@nestjs/jwt';
-import type { LoginDto, LoginResponseDto } from './schemas/login.schema.js';
+import type { LoginDto } from './schemas/login.schema.js';
 import {
   ConflictException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 import { hash, verify } from '@node-rs/argon2';
-import { DataSource, QueryFailedError } from 'typeorm';
+import { DataSource, LessThanOrEqual, QueryFailedError } from 'typeorm';
 import { User } from '../users/entities/user.entity.js';
 import type {
   RegisterDto,
   RegisteredUserDto,
 } from './schemas/register.schema.js';
 import { LocalCredential } from './entities/local-credential.entity.js';
+
+import { RefreshSession } from './entities/refresh-session.entity.js';
+
+/** 서버 세션과 브라우저 쿠키가 같은 비활성 기간을 사용한다. */
+export const sessionLifetimeMs = 30 * 24 * 60 * 60 * 1000;
+
+function digest(value: string) {
+  return createHash('sha256').update(value).digest('hex');
+}
+
+function sessionSelector(token: string) {
+  return /^([A-Za-z0-9_-]{43})\.[A-Za-z0-9_-]{43}$/.exec(token)?.[1];
+}
 
 const hashOptions = { memoryCost: 19456, timeCost: 2, parallelism: 1 };
 
@@ -28,7 +41,7 @@ export class AuthService {
     private readonly jwt: JwtService,
   ) {}
 
-  async login({ email, password }: LoginDto): Promise<LoginResponseDto> {
+  async login({ email, password }: LoginDto) {
     const credential = await this.source
       .getRepository(LocalCredential)
       .createQueryBuilder('credential')
@@ -46,9 +59,60 @@ export class AuthService {
         '이메일 또는 비밀번호가 올바르지 않습니다.',
       );
     }
-    return {
-      accessToken: await this.jwt.signAsync({ sub: credential.userId }),
-    };
+    const selector = randomBytes(32).toString('base64url');
+    const refreshToken = selector + '.' + randomBytes(32).toString('base64url');
+    const accessToken = await this.jwt.signAsync({ sub: credential.userId });
+    await this.source.transaction(async (manager) => {
+      const sessions = manager.getRepository(RefreshSession);
+      await sessions.delete({
+        userId: credential.userId,
+        expiresAt: LessThanOrEqual(new Date()),
+      });
+      await sessions.insert({
+        sessionHash: digest(selector),
+        tokenHash: digest(refreshToken),
+        userId: credential.userId,
+        expiresAt: new Date(Date.now() + sessionLifetimeMs),
+      });
+    });
+    return { accessToken, refreshToken };
+  }
+
+  async refresh(token: string) {
+    const selector = sessionSelector(token);
+    if (!selector) throw new UnauthorizedException();
+    const refreshToken = selector + '.' + randomBytes(32).toString('base64url');
+    return this.source.transaction(async (manager) => {
+      // 이전 토큰 대조와 교체를 한 UPDATE로 처리해 동시 갱신 중 하나만 승인한다.
+      const result = await manager
+        .getRepository(RefreshSession)
+        .createQueryBuilder()
+        .update()
+        .set({
+          tokenHash: digest(refreshToken),
+          expiresAt: new Date(Date.now() + sessionLifetimeMs),
+        })
+        .where(
+          'session_hash = :session AND token_hash = :token AND expires_at > clock_timestamp()',
+          { session: digest(selector), token: digest(token) },
+        )
+        .returning(['userId'])
+        .execute();
+      if (!result.affected) throw new UnauthorizedException();
+      const accessToken = await this.jwt.signAsync({
+        sub: result.raw[0].user_id,
+      });
+      return { accessToken, refreshToken };
+    });
+  }
+
+  async logout(token: string) {
+    const selector = sessionSelector(token);
+    // 교체 직전 쿠키로도 같은 세션을 종료해 로그아웃과 갱신의 경합을 처리한다.
+    if (selector)
+      await this.source
+        .getRepository(RefreshSession)
+        .delete({ sessionHash: digest(selector) });
   }
 
   async register({ email, password }: RegisterDto): Promise<RegisteredUserDto> {

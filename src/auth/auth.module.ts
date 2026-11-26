@@ -1,3 +1,4 @@
+import { RefreshSession } from './entities/refresh-session.entity.js';
 import { AccessTokenGuard } from './access-token.guard.js';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
@@ -10,7 +11,7 @@ import { AuthController } from './auth.controller.js';
 /** 회원 인증에 필요한 저장소와 토큰 서명 설정을 연결한다. */
 @Module({
   imports: [
-    TypeOrmModule.forFeature([LocalCredential]),
+    TypeOrmModule.forFeature([LocalCredential, RefreshSession]),
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {

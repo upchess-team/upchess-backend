@@ -1,3 +1,5 @@
+import { CreateRefreshSessions1795690000000 } from '../database/migrations/1795690000000-CreateRefreshSessions.js';
+import { RefreshSession } from './entities/refresh-session.entity.js';
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { JwtService } from '@nestjs/jwt';
@@ -26,11 +28,12 @@ beforeAll(async () => {
   const env = validateEnvironment({ ...process.env, NODE_ENV: 'test' });
   source = new DataSource({
     ...createDatabaseOptions(env.DATABASE_URL),
-    entities: [User, LocalCredential],
+    entities: [User, LocalCredential, RefreshSession],
     migrations: [
       CreateTiers1795521496000,
       CreateClubSchema1795576020081,
       AddEmailRegistration1795591938340,
+      CreateRefreshSessions1795690000000,
     ],
   });
   await source.initialize();
@@ -91,5 +94,58 @@ it('이메일 대소문자가 달라도 올바른 비밀번호를 제시한 회�
     await expect(
       auth.login({ email, password: '다른 비밀번호' }),
     ).rejects.toBeInstanceOf(UnauthorizedException);
+  }
+});
+
+it('30일 비활성 만료를 연장하고 같은 쿠키는 동시에 한 번만 갱신한다', async () => {
+  const auth = new AuthService(source, jwt);
+  const credentials = {
+    email: randomUUID() + '@example.com',
+    password: randomUUID(),
+  };
+  const user = await auth.register(credentials);
+  try {
+    const first = await auth.login(credentials);
+    await source.query(
+      "UPDATE refresh_sessions SET expires_at = now() + interval '1 hour' WHERE user_id = $1",
+      [user.id],
+    );
+    const results = await Promise.allSettled([
+      auth.refresh(first.refreshToken),
+      auth.refresh(first.refreshToken),
+    ]);
+    expect(
+      results.filter((result) => result.status === 'fulfilled'),
+    ).toHaveLength(1);
+    expect(results).toContainEqual({
+      status: 'rejected',
+      reason: expect.any(UnauthorizedException),
+    });
+    const success = results.find((result) => result.status === 'fulfilled');
+    if (success?.status !== 'fulfilled') throw new Error('갱신 실패');
+    expect(success.value.refreshToken).not.toBe(first.refreshToken);
+    expect(jwt.verify(success.value.accessToken).sub).toBe(user.id);
+    const [{ expires_at: expiresAt }] = await source.query(
+      'SELECT expires_at FROM refresh_sessions WHERE user_id = $1',
+      [user.id],
+    );
+    expect(
+      Math.abs(expiresAt.getTime() - Date.now() - 30 * 86400000),
+    ).toBeLessThan(5000);
+    const other = await auth.login(credentials);
+    await auth.logout(first.refreshToken);
+    await expect(
+      auth.refresh(success.value.refreshToken),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    const active = await auth.refresh(other.refreshToken);
+    await source.query(
+      'UPDATE refresh_sessions SET expires_at = now() WHERE user_id = $1',
+      [user.id],
+    );
+    await expect(auth.refresh(active.refreshToken)).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+  } finally {
+    await source.getRepository(User).delete(user.id);
   }
 });
