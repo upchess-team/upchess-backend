@@ -1,3 +1,4 @@
+import { ConstrainUserRole1795699000000 } from '../database/migrations/1795699000000-ConstrainUserRole.js';
 import { CreateRefreshSessions1795690000000 } from '../database/migrations/1795690000000-CreateRefreshSessions.js';
 import { RefreshSession } from './entities/refresh-session.entity.js';
 import 'reflect-metadata';
@@ -34,6 +35,7 @@ beforeAll(async () => {
       CreateClubSchema1795576020081,
       AddEmailRegistration1795591938340,
       CreateRefreshSessions1795690000000,
+      ConstrainUserRole1795699000000,
     ],
   });
   await source.initialize();
@@ -147,5 +149,29 @@ it('30일 비활성 만료를 연장하고 같은 쿠키는 동시에 한 번만
     );
   } finally {
     await source.getRepository(User).delete(user.id);
+  }
+});
+
+it('회원 역할은 기본 member이며 admin과 member만 저장할 수 있다', async () => {
+  const address = randomUUID() + '@example.com';
+  try {
+    const [created] = await source.query(
+      'INSERT INTO users (email) VALUES ($1) RETURNING role',
+      [address],
+    );
+    expect(created.role).toBe('member');
+    const users = source.getRepository(User);
+    expect(
+      (await users.update({ email: address }, { role: 'admin' })).affected,
+    ).toBe(1);
+    await expect(
+      source.query("UPDATE users SET role = 'other' WHERE email = $1", [
+        address,
+      ]),
+    ).rejects.toMatchObject({
+      driverError: { code: '23514', constraint: 'ck_users_role' },
+    });
+  } finally {
+    await source.getRepository(User).delete({ email: address });
   }
 });
