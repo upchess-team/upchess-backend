@@ -15,6 +15,7 @@ export function configureApp(app: INestApplication, corsOrigin: string) {
     }),
   );
   const config = new DocumentBuilder()
+    .addBearerAuth()
     .setTitle('UPCHESS API')
     .setDescription('UPCHESS 클럽 백엔드 API')
     .setVersion('0.1.0')

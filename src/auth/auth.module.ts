@@ -1,3 +1,4 @@
+import { AccessTokenGuard } from './access-token.guard.js';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { Module } from '@nestjs/common';
@@ -27,6 +28,7 @@ import { AuthController } from './auth.controller.js';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService],
+  exports: [JwtModule, AccessTokenGuard],
+  providers: [AuthService, AccessTokenGuard],
 })
 export class AuthModule {}
