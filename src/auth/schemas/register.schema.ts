@@ -1,22 +1,26 @@
-import validator from 'validator';
 import { z } from 'zod';
 import { emailSchema } from './email.schema.js';
 
-const passwordLength = { min: 15, max: 128 };
+const passwordLength = { min: 15, max: 30 };
 const passwordError = `비밀번호는 ${passwordLength.min}~${passwordLength.max}자여야 합니다.`;
 
 /** 계정 생성에 필요한 필드만 허용하고 같은 규칙을 Swagger에 제공한다. */
 export const registerSchema = z.strictObject(
   {
     email: emailSchema,
-    // 이모지와 변형 선택자를 포함한 비밀번호도 기존 가입 규칙과 같은 단위로 센다.
+    // Swagger의 길이 경계와 일치하도록 유니코드 코드 포인트 단위로 센다.
     password: z
       .string({ error: passwordError })
-      .refine(
-        (value) => validator.isLength(value, passwordLength),
-        passwordError,
+      .regex(
+        /^[\p{L}\p{Nd}]+$/u,
+        '비밀번호에는 문자와 숫자만 사용할 수 있습니다.',
       )
+      .refine((value) => {
+        const length = Array.from(value).length;
+        return length >= passwordLength.min && length <= passwordLength.max;
+      }, passwordError)
       .meta({
+        description: `${passwordLength.min}~${passwordLength.max}자. 한글을 포함한 문자와 숫자만 사용할 수 있습니다.`,
         format: 'password',
         writeOnly: true,
         minLength: passwordLength.min,
