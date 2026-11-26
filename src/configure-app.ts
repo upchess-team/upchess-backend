@@ -1,4 +1,4 @@
-import { ValidationPipe } from '@nestjs/common';
+import { StandardSchemaValidationPipe, ValidationPipe } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
@@ -7,6 +7,7 @@ export function configureApp(app: INestApplication, corsOrigin: string) {
   app.setGlobalPrefix('api');
   app.enableCors({ origin: corsOrigin });
   app.useGlobalPipes(
+    new StandardSchemaValidationPipe(),
     new ValidationPipe({
       transform: true,
       whitelist: true,

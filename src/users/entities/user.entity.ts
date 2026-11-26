@@ -1,16 +1,17 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
 /** 회원 계정을 선수 등록과 독립적으로 식별한다. */
 @Entity('users')
+@Index('uq_users_email_ci', { synchronize: false })
 export class User {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column('text', { unique: true })
+  @Column('text')
   email!: string;
 
-  @Column('text')
-  nickname!: string;
+  @Column('text', { nullable: true })
+  nickname!: string | null;
 
   @Column('text')
   role!: string;

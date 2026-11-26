@@ -6,6 +6,8 @@ export default defineConfig({
   ...baseConfig,
   test: {
     ...baseConfig.test,
+    // 빈 테스트 DB에서 서로 다른 스위트의 마이그레이션이 경합하지 않게 한다.
+    fileParallelism: false,
     include: ['src/**/*.integration-spec.ts'],
     env: { NODE_ENV: 'test' },
   },

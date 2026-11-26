@@ -4,7 +4,9 @@
 
 - NestJS + TypeScript 기반 REST API이며 TypeORM + PostgreSQL을 사용한다.
 - 새 도메인을 시작할 때는 저장소 루트에서 `pnpm exec nest g resource <도메인명> --type rest`를 실행해 기본 파일을 생성한다. CRUD 엔드포인트 생성 여부는 해당 도메인의 구현 범위에 맞춰 선택한다.
-- 요청 검증은 ValidationPipe + class-validator, API 계약은 Swagger/OpenAPI로 관리한다.
+- 신규 요청은 Zod 스키마와 StandardSchemaValidationPipe로 검증하고, 같은 스키마로 Swagger/OpenAPI 요청 계약을 생성한다. 기존 클래스 기반 DTO는 ValidationPipe로 검증한다.
+- Zod 스키마는 `src/<도메인>/schemas/<동작>.schema.ts`에 둔다. 한 API 동작의 요청·응답 스키마와 `z.infer` 타입은 같은 파일에 두고, 테스트는 옆에 `<동작>.schema.spec.ts`로 작성한다.
+- 여러 동작에서 같은 기준으로 검증하는 필드는 해당 도메인의 `schemas/<필드>.schema.ts`로 추출한다. 이메일 형식은 인증 도메인에서 공유하고, 신규 비밀번호의 길이처럼 목적에 따라 달라지는 규칙은 해당 동작에 둔다.
 - 프론트엔드와 별도 저장소를 유지하고 상대 앱의 소스를 직접 import하지 않는다.
 - 업무 규칙과 권한 검증은 백엔드에서 처리한다. 인증 방식과 업무 스키마는 확정 전에 추측해서 구현하지 않는다.
 - DB 스키마 변경은 마이그레이션으로 관리하고 `synchronize: false`를 유지한다.
