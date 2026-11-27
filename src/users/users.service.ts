@@ -14,7 +14,7 @@ export class UsersService {
   async profile(id: string): Promise<ProfileDto> {
     const user = await this.users.findOne({
       where: { id },
-      select: { id: true, email: true, nickname: true },
+      select: { id: true, email: true, nickname: true, role: true },
     });
     if (!user) throw new UnauthorizedException();
     return user;
@@ -24,7 +24,7 @@ export class UsersService {
     const result = await this.users.update(
       { id },
       { nickname },
-      { returning: ['id', 'email', 'nickname'] },
+      { returning: ['id', 'email', 'nickname', 'role'] },
     );
     if (!result.affected) throw new UnauthorizedException();
     return result.raw[0] as ProfileDto;

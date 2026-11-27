@@ -4,6 +4,9 @@ import { z } from 'zod';
 export const profileSchema = z.object({
   id: z.uuid(),
   email: z.string(),
+  role: z
+    .enum(['admin', 'member'])
+    .describe('현재 회원의 클럽 운영 권한입니다.'),
   nickname: z.string().nullable(),
 });
 
