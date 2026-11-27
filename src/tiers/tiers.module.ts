@@ -1,3 +1,4 @@
+import { AuthModule } from '../auth/auth.module.js';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Tier } from './entities/tier.entity.js';
@@ -7,7 +8,7 @@ import { TiersController } from './tiers.controller.js';
 
 /** 티어 요청 처리와 저장소 접근을 같은 기능 모듈에 둔다. */
 @Module({
-  imports: [TypeOrmModule.forFeature([Tier, TierHistory])],
+  imports: [AuthModule, TypeOrmModule.forFeature([Tier, TierHistory])],
   controllers: [TiersController],
   providers: [TiersService],
 })
