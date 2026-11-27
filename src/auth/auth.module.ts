@@ -1,3 +1,4 @@
+import { AdminGuard } from './admin.guard.js';
 import { RefreshSession } from './entities/refresh-session.entity.js';
 import { AccessTokenGuard } from './access-token.guard.js';
 import { ConfigService } from '@nestjs/config';
@@ -29,7 +30,7 @@ import { AuthController } from './auth.controller.js';
     }),
   ],
   controllers: [AuthController],
-  exports: [JwtModule, AccessTokenGuard],
-  providers: [AuthService, AccessTokenGuard],
+  exports: [JwtModule, AccessTokenGuard, AdminGuard],
+  providers: [AuthService, AccessTokenGuard, AdminGuard],
 })
 export class AuthModule {}
