@@ -1,6 +1,10 @@
 import type { MatchListDto } from './schemas/list-matches.schema.js';
 import type { UpdateResultDto } from './schemas/update-result.schema.js';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { DataSource, In } from 'typeorm';
 import { Player } from '../players/entities/player.entity.js';
 import { Match, MatchKind } from './entities/match.entity.js';
@@ -47,6 +51,36 @@ export class MatchesService {
     recordedBy: string,
   ): Promise<RecordedMatchDto> {
     return this.source.transaction(async (manager) => {
+      const requestId = input.requestId.toLowerCase();
+      const matches = manager.getRepository(Match);
+      const match = {
+        whitePlayerId: input.whitePlayerId.toLowerCase(),
+        blackPlayerId: input.blackPlayerId.toLowerCase(),
+        playedOn: input.playedOn,
+        result: input.result,
+        recordedBy: recordedBy.toLowerCase(),
+        matchType: MatchKind.Normal as const,
+      };
+      // 같은 키의 트랜잭션이 끝난 뒤 조회해야 동시 재전송도 최초 저장을 확인한다.
+      await manager.query(
+        'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))',
+        [requestId],
+      );
+      const saved = await matches.findOneBy({ requestId });
+      if (saved) {
+        // 결과 정정과 선수 탈퇴 이후에도 최초 입력을 기준으로 재전송을 판별한다.
+        if (
+          saved.initialResult !== match.result ||
+          saved.playedOn !== match.playedOn ||
+          saved.whitePlayerId !== match.whitePlayerId ||
+          saved.blackPlayerId !== match.blackPlayerId ||
+          saved.recordedBy !== match.recordedBy
+        )
+          throw new ConflictException(
+            '해당 requestId는 다른 경기 입력에 사용되었습니다.',
+          );
+        return { id: saved.id, ...match };
+      }
       // 선수 상태 확인과 저장 사이에 탈퇴나 비활성화가 끼어들지 않게 한다.
       const players = await manager.getRepository(Player).find({
         select: { id: true },
@@ -58,12 +92,11 @@ export class MatchesService {
       });
       if (players.length !== 2)
         throw new NotFoundException('활성 선수 두 명을 찾을 수 없습니다.');
-      const match = {
-        ...input,
-        recordedBy,
-        matchType: MatchKind.Normal as const,
-      };
-      const { id } = await manager.getRepository(Match).save(match);
+      const { id } = await matches.save({
+        ...match,
+        requestId,
+        initialResult: match.result,
+      });
       return { id, ...match };
     });
   }

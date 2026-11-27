@@ -1,4 +1,10 @@
-import { Column, Entity, ForeignKey, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  Unique,
+  ForeignKey,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { Player } from '../../players/entities/player.entity.js';
 import { User } from '../../users/entities/user.entity.js';
 
@@ -10,9 +16,16 @@ export enum MatchKind {
 
 /** 두 선수의 전적이 같은 경기 결과에서 계산되도록 한 판을 한 행으로 기록한다. */
 @Entity('matches')
+@Unique('uq_matches_request_id', ['requestId'])
 export class Match {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
+
+  @Column('uuid', { name: 'request_id', nullable: true })
+  requestId!: string | null;
+
+  @Column('text', { name: 'initial_result', nullable: true })
+  initialResult!: string | null;
 
   @Column('date', { name: 'played_on' })
   playedOn!: string;

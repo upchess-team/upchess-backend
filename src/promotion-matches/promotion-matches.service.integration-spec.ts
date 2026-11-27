@@ -5,6 +5,7 @@ import { DataSource } from 'typeorm';
 import { beforeAll, afterAll, expect, it } from 'vitest';
 import { validateEnvironment } from '../config/environment.js';
 import { createDatabaseOptions } from '../database/database-options.js';
+import { AddMatchRequestId1795750000000 } from '../database/migrations/1795750000000-AddMatchRequestId.js';
 import { CreateTiers1795521496000 } from '../database/migrations/1795521496000-CreateTiers.js';
 import { CreateClubSchema1795576020081 } from '../database/migrations/1795576020081-CreateClubSchema.js';
 import { Match } from '../matches/entities/match.entity.js';
@@ -24,7 +25,11 @@ beforeAll(async () => {
   db = new DataSource({
     ...createDatabaseOptions(env.DATABASE_URL),
     entities: [Tier, User, Player, Match, PromotionMatch],
-    migrations: [CreateTiers1795521496000, CreateClubSchema1795576020081],
+    migrations: [
+      CreateTiers1795521496000,
+      CreateClubSchema1795576020081,
+      AddMatchRequestId1795750000000,
+    ],
   });
   await db.initialize();
   await db.runMigrations();

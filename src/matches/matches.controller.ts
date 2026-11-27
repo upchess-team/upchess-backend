@@ -26,6 +26,7 @@ import {
   ApiNoContentResponse,
   ApiBearerAuth,
   ApiCreatedResponse,
+  ApiConflictResponse,
   ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOperation,
@@ -98,11 +99,12 @@ export class MatchesController {
   @ApiOperation({
     summary: '관리자가 일반 경기 한 판의 결과 입력',
     description:
-      '백·흑 선수 ID와 경기 날짜(YYYY-MM-DD), 결과를 보냅니다. 저장 후 랭킹을 다시 조회하면 두 선수의 승·무·패에 반영됩니다.',
+      '한 판을 입력할 때 crypto.randomUUID()로 requestId를 한 번 생성해 백·흑 선수 ID, 경기 날짜(YYYY-MM-DD), 결과와 함께 보냅니다. 응답이 끊기면 같은 관리자 계정으로 같은 requestId와 본문을 재전송하세요. 같은 날 같은 두 선수의 다음 판에는 새 requestId를 사용하세요.',
   })
   @ApiCreatedResponse({
     standardSchema: recordedMatchSchema,
-    description: '경기와 기록자 ID를 반환합니다.',
+    description:
+      '최초 저장과 재전송 모두 201과 최초 저장 당시의 경기 정보를 반환합니다. 현재 결과와 전적은 경기 목록과 랭킹에서 조회하세요.',
   })
   @ApiBadRequestResponse({
     description: '입력 형식이 잘못되었거나 백과 흑이 같은 선수입니다.',
@@ -113,6 +115,9 @@ export class MatchesController {
   @ApiForbiddenResponse({ description: '관리자 권한이 필요합니다.' })
   @ApiNotFoundResponse({
     description: '지정한 선수 중 활성 선수로 조회할 수 없는 선수가 있습니다.',
+  })
+  @ApiConflictResponse({
+    description: '이미 사용한 requestId의 입력 내용 또는 기록자가 다릅니다.',
   })
   record(
     @Body({ schema: recordMatchSchema }) body: RecordMatchDto,
