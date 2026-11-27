@@ -1,18 +1,13 @@
+import { playedOnSchema } from './played-on.schema.js';
+import { resultSchema } from './result.schema.js';
 import { z } from 'zod';
 import { MatchKind } from '../entities/match.entity.js';
 
 const fields = {
-  playedOn: z.iso
-    .date()
-    .refine(
-      (date) => !date.startsWith('0000'),
-      '경기 연도는 1년 이상이어야 합니다.',
-    ),
+  playedOn: playedOnSchema,
   whitePlayerId: z.uuid(),
   blackPlayerId: z.uuid(),
-  result: z
-    .enum(['A_WIN', 'B_WIN', 'DRAW'])
-    .describe('A_WIN은 백 승, B_WIN은 흑 승, DRAW는 무승부입니다.'),
+  result: resultSchema,
 };
 
 /** 경기 종류와 기록자는 서버가 결정하고 백·흑에는 서로 다른 선수를 요구한다. */
