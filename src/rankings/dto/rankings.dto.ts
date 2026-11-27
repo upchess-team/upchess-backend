@@ -22,6 +22,14 @@ export class RankingItemDto {
   @ApiProperty({ example: 1 })
   rank!: number;
 
+  @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    description:
+      '직전 두 확정 순위의 차이입니다. 양수는 상승, 음수는 하락, 0은 유지, null은 비교 기록 없음입니다.',
+  })
+  rankChange!: number | null;
+
   @ApiProperty({ format: 'uuid' })
   playerId!: string;
 

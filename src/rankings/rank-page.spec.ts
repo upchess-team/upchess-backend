@@ -45,3 +45,20 @@ it('동명이인까지 동률이면 ID로 정렬하고 페이지를 넘어도 �
   });
   expect(rankPage(players, 3)).toEqual({ total: 11, items: [] });
 });
+
+it('실시간 순위가 바뀌어도 변동 값은 직전 두 확정 순위의 차이를 유지한다', () => {
+  const player = {
+    playerId: 'a',
+    name: '준',
+    tierCode: 'MASTER',
+    tierWeight: 16,
+    wins: 0,
+    draws: 0,
+    losses: 0,
+    rankChange: 3,
+  };
+  expect(rankPage([player], 1).items[0]).toMatchObject({
+    rank: 1,
+    rankChange: 3,
+  });
+});
