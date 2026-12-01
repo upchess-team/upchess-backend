@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { emailSchema } from './email.schema.js';
 
-const passwordLength = { min: 15, max: 30 };
+const passwordLength = { min: 8, max: 30 };
 const passwordError = `비밀번호는 ${passwordLength.min}~${passwordLength.max}자여야 합니다.`;
 
 /** 계정 생성에 필요한 필드만 허용하고 같은 규칙을 Swagger에 제공한다. */
@@ -12,15 +12,16 @@ export const registerSchema = z.strictObject(
     password: z
       .string({ error: passwordError })
       .regex(
-        /^[\p{L}\p{Nd}]+$/u,
-        '비밀번호에는 문자와 숫자만 사용할 수 있습니다.',
+        /^[\p{L}\p{Nd}\p{P}\p{S}]+$/u,
+        '비밀번호에는 공백 없이 문자, 숫자, 특수문자를 사용하세요.',
       )
+      .regex(/[\p{P}\p{S}]/u, '비밀번호에 특수문자를 1개 이상 포함하세요.')
       .refine((value) => {
         const length = Array.from(value).length;
         return length >= passwordLength.min && length <= passwordLength.max;
       }, passwordError)
       .meta({
-        description: `${passwordLength.min}~${passwordLength.max}자. 한글을 포함한 문자와 숫자만 사용할 수 있습니다.`,
+        description: `${passwordLength.min}~${passwordLength.max}자. 공백 없이 특수문자를 1개 이상 포함해야 합니다.`,
         format: 'password',
         writeOnly: true,
         minLength: passwordLength.min,
