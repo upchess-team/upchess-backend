@@ -44,16 +44,19 @@ pnpm test:integration
 
 ## DB 변경
 
-자동 동기화와 서버 시작 시 자동 마이그레이션을 모두 끕니다. Entity를 추가한 뒤 변경을 생성하고 SQL을 검토한 다음 적용합니다.
+자동 동기화와 서버 시작 시 자동 마이그레이션을 모두 끕니다. 로컬에서는 먼저 `DATABASE_URL`이 개발 전용 DB를 가리키는지 확인합니다. Entity 변경 후 마이그레이션 파일을 생성하고 SQL을 검토한 다음 개발 DB에 적용합니다.
 
 ```sh
 pnpm migration:generate src/database/migrations/AddPlayers
 pnpm migration:show
 pnpm migration:run
-pnpm migration:revert
 ```
 
 명령은 먼저 TypeScript를 빌드한 뒤 서버와 같은 설정의 DataSource를 사용합니다.
+
+개발 DB에서 마지막 마이그레이션을 되돌릴 때는 `pnpm migration:revert`를 사용합니다. 변경을 검증한 뒤 마이그레이션 파일과 해당 스키마를 사용하는 코드를 함께 커밋합니다.
+
+운영 배포 순서는 백엔드 `main` push → 해당 커밋 검사·빌드 → 운영 환경에서 `pnpm migration:run` → 성공 시 운영 트래픽 전환입니다. TypeORM은 아직 적용하지 않은 마이그레이션만 실행합니다. 실패하면 트래픽 전환을 중단합니다.
 
 ## FigJam ERD 플러그인
 
